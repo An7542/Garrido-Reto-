@@ -1,0 +1,11 @@
+Full Name,AGE,Email Adress ,Join date  ,city,membership ,Total Spend $
+alice JOHNSON,29,ALICE@example.com,15/01/2024,New York,gold,1250.5
+BOB smith,34,bob.smith@example.com,15/02/2024,Nueva York ,Silver ,$800
+carol Lee ,,carol.lee@example.com,"March, 3 2024",Los Angeles ,GOLD,"2,100"
+David Brown,-5,david_brown@example.com,20/04/2024,Chicago,bronze ,unknown
+EVA MARTIN,twenty three,eva@ex.com,05/10/2024,,silver,450.75
+Frank Wilson ,42,frank@example.com,not a date,Houston,,1000
+BOB smith,34,bob.smith@example.com,15/02/2024,new york ,Silver ,$800
+Grace Kim ,150,grace,16/06/2024,n/a,Platinum,3500.25
+Henry Davis,31,henry.davis@example.com,08/07/2024,phoenix,Gold ,700
+,27,ivy@example.com,11/08/2024,NA,gold,"925,40"

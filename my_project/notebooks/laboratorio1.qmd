@@ -1,0 +1,456 @@
+---
+title: "Untitled"
+format: 
+    html:
+        toc: true
+        fontsize: 1.25em
+        html-math-method: katex
+        embed-resources: true
+        self-contained-math: true
+        df-print: kable
+editor: source
+---
+
+```{python}
+import pandas as pd
+customers = pd.read_csv(r"C:\Users\abelg\Desktop\projects\my_project\data\raw\messy_data.csv")
+customers.head()
+
+id = pd.Index(["C" + str(i + 1).zfill(3) for i in range(10)])
+customers.index = id
+customers.head()
+
+customers = customers.reset_index(drop=True)
+customers.head()
+
+
+```
+
+Ejercicio 1
+```{python}
+dictionary_1 = {0:"Funny dark rabbit", 1:"Animimicat", 2:"Dark-Eyes Illusionist Faceless Mage", 3:"Evil Box", 4:"Perfect Toon World", 5:"Toon table of contents", 6:"Toon terror"}
+nombre = pd.Series(dictionary_1)
+
+dictionary_2 = {0:"Monster", 1:"Monster", 2:"Monster", 3:"Monster", 4:"Spell", 5:"Spell", 6:"Trap"}
+tipo = pd.Series(dictionary_2)
+
+dictionary_3 = {0:4, 1:1, 2:1, 3:6, 4:"-", 5:"-", 6:"-"}
+nivel = pd.Series(dictionary_3)
+
+dictionary_4 = {0: 1100, 1:0, 2:0, 3:2300, 4:"-", 5:"-", 6:"-"}
+ataque = pd.Series(dictionary_4)
+
+dictionary_5 = {0: 1500, 1:0, 2:0, 3:2000, 4:"-", 5:"-", 6:"-"}
+defensa = pd.Series(dictionary_5)
+
+data = pd.DataFrame({"Nombres": nombre, "Tipo": tipo, "Nivel/Rango/Enlace":nivel, "Ataque" : ataque, "Defensa" : defensa})
+
+data.head(7)
+```
+
+```{python}
+dictionary_list = [
+    {"Nombres" : "Funny dark rabbit", "Tipo":"Monster", "Nivel/Rango/Enlace" : 4, "Ataque" : 1100, "Defensa":1500},
+
+    {"Nombres" : "Animimicat", "Tipo":"Monster", "Nivel/Rango/Enlace" : 1, "Ataque" : 0 , "Defensa":0},
+
+    {"Nombres" : "Dark-Eyes Illusionist Faceless Mage", "Tipo":"Monster", "Nivel/Rango/Enlace" : 1, "Ataque" : 0 , "Defensa":0},
+
+    {"Nombres" : "Evil Box", "Tipo":"Monster", "Nivel/Rango/Enlace" : 6, "Ataque" : 2300 , "Defensa":2000},
+
+    {"Nombres" : "Perfect Toon World", "Tipo":"Spell", "Nivel/Rango/Enlace" : "-", "Ataque" : "-" , "Defensa":"-"},
+
+    {"Nombres" : "Toon Table of Contents", "Tipo":"Spell", "Nivel/Rango/Enlace" : "-", "Ataque" : "-" , "Defensa":"-"},
+
+    {"Nombres" : "Toon Terror", "Tipo":"Trap", "Nivel/Rango/Enlace" : "-", "Ataque" : "-" , "Defensa":"-"},
+    ]
+data = pd.DataFrame(dictionary_list)
+
+data.head(10)
+```
+
+```{python}
+import numpy as np
+numpy_array = np.array([
+    ["Funny dark rabbit","Monster",  4,  1100, 1500],
+
+    ["Animimicat", "Monster",  1, 0 ,0],
+
+    ["Dark-Eyes Illusionist Faceless Mage", "Monster",  1,  0 , 0],
+
+    ["Evil Box", "Monster",  6,  2300 , 2000],
+
+    ["Perfect Toon World", "Spell",  "-",  "-" , "-"],
+
+    ["Toon Table of Contents", "Spell",  "-", "-" , "-"],
+
+    ["Toon Terror", "Trap", "-",  "-" , "-"]
+    ])
+data = pd.DataFrame(numpy_array, columns = ["Nombres", "Tipo", "Nivel/Rango/Enlace", "Ataque","Defensa"])
+
+data.head(10)
+```
+
+Ejercicio 3
+
+```{python}
+import pandas as pd
+customers = pd.read_csv(r"C:\Users\abelg\Desktop\projects\my_project\data\raw\messy_data.csv")
+customers.head()
+
+id = pd.Index(["C" + str(i + 1).zfill(3) for i in range(10)])
+customers.index = id
+customers.head()
+
+customers[["Full Name"]]
+```
+
+```{python}
+import pandas as pd
+customers = pd.read_csv(r"C:\Users\abelg\Desktop\projects\my_project\data\raw\messy_data.csv")
+customers.head()
+
+id = pd.Index(["C" + str(i + 1).zfill(3) for i in range(10)])
+customers.index = id
+customers.head()
+
+customers["Full Name"]
+```
+
+Ejercicio 4
+
+```{python}
+import pandas as pd
+customers = pd.read_csv(r"C:\Users\abelg\Desktop\projects\my_project\data\raw\messy_data.csv")
+customers.head()
+
+id = pd.Index(["C" + str(i + 1).zfill(3) for i in range(10)])
+customers.index = id
+customers.head()
+
+customers.iloc[[0, 6], 0:3]
+```
+
+Ejercicio 5
+
+```{python}
+import pandas as pd
+customers = pd.read_csv(r"C:\Users\abelg\Desktop\projects\my_project\data\raw\messy_data.csv")
+customers.head()
+
+id = pd.Index(["C" + str(i + 1).zfill(3) for i in range(10)])
+customers.index = id
+customers.head()
+
+customers.loc[:, "Full Name":"city"]
+```
+
+Ejericio 6
+
+```{python}
+import pandas as pd
+import numpy as np
+customers = pd.read_csv(r"C:\Users\abelg\Desktop\projects\my_project\data\raw\messy_data.csv")
+customers.head()
+
+id = pd.Index(["C" + str(i + 1).zfill(3) for i in range(10)])
+customers.index = id
+customers.head()
+
+customers["var1"] = 1
+customers["var2"] = np.arange(len(customers))
+customers["var3"] = customers["var1"] + customers["var2"]
+
+print(customers["var1"])
+
+customers.shape
+
+import re
+
+def clean_names(data: pd.DataFrame, units: list[str] = None) -> list[str]:
+    '''
+    Realiza una limpieza de los nombres
+    de las variables en un data frame.
+
+    Parámetros
+    ----------
+    data: pd.DataFrame
+        Conjunto de datos.
+    units: list[str]
+        Lista de cadenas de caracteres con
+        las unidades que se desean eliminar.
+
+    Output
+    ------
+    clean_cols: list
+        Lista con los nombres de las columnas limpios.
+    '''
+
+    ## Definir un mapeo para reemplazar acentos
+    mapping = str.maketrans({"á": "a", "é": "e",
+                             "í": "i", "ó": "o",
+                             "ú": "u", "ü": "u",
+                             "Á": "A", "É": "E",
+                             "Í": "I", "Ó": "O",
+                             "Ú": "U", "Ü": "U"})
+
+    ## Crear copia de los datos
+    df = data.copy()
+
+    ## Extraer número de variables
+    p = len(df.columns)
+
+    ## Definir patrón de unidades
+    pattern = r'\s*(' + '|'.join(map(re.escape, units)) + r')'
+
+    ## Crear nombres limpios
+    clean_cols = [(re.sub(pattern, '',
+                          df.columns[i],
+                          flags = re.IGNORECASE)
+                    .translate(mapping)
+                    .lower()
+                    .strip()
+                    .replace(" ", "_")) for i in range(p)]
+
+    return clean_cols
+
+clean_names(customers, units = ["$"])
+
+customers_clean = customers.copy()
+
+customers_clean.columns = clean_names(customers_clean, units = ["$"])
+
+customers_clean.rename(columns = {"email_adress": "email_address"},
+                       inplace = True)
+
+customers_clean.drop(columns = ["var1", "var2", "var3"], inplace = True)
+
+customers_clean.drop_duplicates(inplace = True)
+
+def clean_text(data: pd.Series) -> pd.Series:
+    '''
+    Convierte una cadena de texto a minúsculas,
+    quita etiquetas y entidades HTML y elimina
+    espacios sobrantes.
+
+    Parámetros
+    ----------
+    data: pd.Series
+        Datos de tipo texto.
+    
+    Output
+    ------
+    series: pd.Series
+        Series de pandas con el texto limpio.
+    '''
+
+    ## Crear una copia de la Series
+    series = data.copy()
+
+    ## Convertir Series a una cadena de caracteres,
+    ## minúsculas, eliminar etiquetas y entidades de
+    ## HTML, eliminar espacios múltiples o tabulaciones
+    ## y eliminar espacios sobrantes.
+    series = (series.astype(str)
+              .str.lower()
+              .str.replace(r"<[^>]*>", " ", regex = True)
+              .str.replace(r"&#?\w+;", " ", regex = True)
+              .str.replace(r"\s+", " ", regex = True)
+              .str.strip())
+
+    ## Normalizar valores faltantes y
+    ## convertirlos al valor especial NaN
+    null_pattern = r'^(?i:none|nan|null|n/a|na|-|_|\s*)$'
+    series = series.replace(null_pattern, np.nan, regex = True)
+
+    return series
+
+def clean_pattern(data: pd.Series, pattern: str, domains: list[str] = None) -> pd.Series:
+    '''
+    Convierte un texto a minúsculas, quita espacios
+    y deja como NaN las cadenas con formato inválido.
+
+    Parámetros
+    ----------
+    data: pd.Series
+        Datos de tipo texto.
+    pattern: str
+        Cadena de caracteres que especifica
+        el patrón que debe seguir el texto.
+    
+    Output
+    ------
+    series: pd.Series
+        Series de pandas con el texto validado y limpio.
+    '''
+
+    ## Crear una copia de la Series
+    series = data.copy()
+
+    ## Convertir a minúsculas y eliminar espacios
+    series = series.astype(str).str.lower().str.replace(r"\s+", "", regex = True)
+
+    ## Validar aquellos registros que cumplen con el patrón
+    is_valid = series.str.fullmatch(pattern).fillna(False).astype(bool)
+
+    ## Validar sólo los dominios definidos
+    if domains:
+        valid_domain = [d.lower().lstrip("@") for d in domains]
+        domain = series.str.split("@").str[-1]
+        is_valid &= domain.isin(valid_domain).fillna(False).astype(bool)
+
+    return series.where(is_valid, np.nan)
+
+pattern = r"[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}"
+
+customers_clean[["city", "membership"]] = customers_clean[["city", "membership"]].apply(clean_text)
+
+customers_clean["full_name"] = clean_text(customers_clean["full_name"])
+customers_clean["email_address"] = clean_pattern(customers_clean["email_address"], pattern = pattern)
+
+customers_clean["city"].unique()
+
+def clean_numeric(data: pd.Series, units: list[str] = None) -> pd.Series:
+    '''
+    Limpia y convierte una columna de un data frame a tipo numérico.
+    
+    Parámetros
+    ----------
+    data: pd.Series
+        Datos a transformar.
+    units: list[str] (opcional)
+        Lista opcional de unidades o símbolos específicos a eliminar.
+
+    Output
+    ------
+    series: pd.Series
+        Serie de pandas con valores numéricos limpios.
+    '''
+    
+    ## Copiar columna convertida a texto
+    series = data.astype(str).copy()
+
+    ## Normalizar valores faltantes
+    null_pattern = r'^(?i:none|nan|null|n/a|na|-|_|\s*)$'
+    series = series.replace(null_pattern, np.nan, regex = True)
+
+    ## Convertir valores censurados a NaN
+    series = series.replace(r'.*[<>]+\s*\d+.*', np.nan, regex = True)
+
+    ## Eliminar unidades y símbolos específicos si se proporcionan
+    if units:
+        units_pattern = r'\s*(' + '|'.join(map(re.escape, units)) + r')'
+        series = series.str.replace(units_pattern, '',
+                                    regex = True,
+                                    flags = re.IGNORECASE)
+
+    ## Eliminar comas de miles (seguidas de exactamente 3 dígitos)
+    series = series.str.replace(r',(?=\d{3}(?!\d))', '', regex = True)
+
+    ## Reemplazar las comas restantes (decimales) por punto
+    series = series.str.replace(',', '.', regex = False)
+
+    ## Convertir a tipo numérico
+    series = pd.to_numeric(series, errors = "coerce")
+    
+    return series
+
+def validate_series(data: pd.Series, min = None, max = None) -> pd.Series:
+    '''
+    Reemplaza por NaN los valores fuera de
+    un rango válido en una Series de pandas.
+
+    Parámetros
+    ----------
+    data: pd.Series
+        Datos a validar.
+    min, max : float (opcional)
+        Límites del rango válido. Si alguno
+        es None, ese lado no se valida.
+
+    Output
+    ------
+    series: pd.Series
+        Copia de la Series con NaN en los valores inválidos.
+    '''
+
+    ## Crear una copia de la Series
+    series = data.copy()
+
+    ## Convertir la Series a valores numéricos
+    series = pd.to_numeric(series, errors = "coerce")
+
+    ## Comprobar los rangos
+    if min is not None:
+        series = series.where(series >= min, np.nan)
+    if max is not None:
+        series = series.where(series <= max, np.nan)
+
+    return series
+
+customers_clean["age"] = clean_numeric(customers_clean["age"])
+customers_clean["age"] = validate_series(customers_clean["age"], min = 0, max = 120)
+customers_clean["total_spend"] = clean_numeric(customers_clean["total_spend"], units = ["$"])
+customers_clean["total_spend"] = validate_series(customers_clean["total_spend"], min = 0)
+
+def clean_date(data: pd.Series) -> pd.Series:
+    '''
+    Estandariza una columna de fechas con
+    formatos mezclados al formato dd/mm/yyyy.
+
+    Parámetros
+    ----------
+    data: pd.Series
+        Serie con las fechas en texto.
+
+    Output
+    ------
+    series: pd.Series
+        Serie de texto con las fechas en formato dd/mm/yyyy.
+    '''
+
+    ## Convertir a texto y quitar espacios alrededor de separadores
+    series = data.copy().astype(str).str.strip()
+    series = series.str.replace(r'\s*([/.-])\s*', r'\1', regex = True)
+
+    ## Separar las fechas que empiezan con el año (yyyy/mm/dd)
+    year_first = series.str.match(r'^\d{4}[/.-]').fillna(False).astype(bool)
+
+    ## Interpretar cada grupo: día primero por defecto, año primero aparte
+    dates = pd.to_datetime(series.where(~year_first),
+                           format = "mixed",
+                           dayfirst = True,
+                           errors = "coerce")
+    dates_year_first = pd.to_datetime(series.where(year_first),
+                                      format = "mixed",
+                                      dayfirst = False,
+                                      errors = "coerce")
+    dates = dates.fillna(dates_year_first)
+
+    ## Estandarizar a dd/mm/yyyy
+    return dates.dt.strftime("%d/%m/%Y")
+
+customers_clean["join_date"] = clean_date(customers_clean["join_date"])
+
+customers_clean.info()
+
+customers_clean["age"] = customers_clean["age"].astype("Int64")
+
+customers_clean.dtypes
+
+customers_clean
+
+customers_clean.isna()
+
+customers_clean.isna().mean()
+
+from scipy.stats import zscore
+
+customers_clean["total_spend_Zscore"] = zscore(customers_clean["total_spend"],
+                                               nan_policy = "omit")
+
+customers_clean[(customers_clean["total_spend_Zscore"].abs() > 3)]
+
+
+```
+

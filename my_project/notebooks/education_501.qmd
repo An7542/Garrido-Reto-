@@ -1,0 +1,203 @@
+---
+title: "Ejemplo: Educación en México"
+author: "Adrián"
+format: 
+    html:
+        toc: true
+        fontsize: 1.25em
+        html-math-method: katex
+        embed-resources: true
+        self-contained-math: true
+        df-print: kable
+editor: source
+---
+
+##Matricula educativa
+
+Descripcioón. Podemos udar $\LaTeX$
+
+```{python}
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+```
+
+```{python}
+education = pd.read_csv("../data/raw/education_mexico.csv", encoding = "latin")
+education.head()
+```
+
+```{python}
+education.info()
+```
+
+```{python}
+def fast_clean(data: pd.Series) -> pd.Series:
+    '''
+    Realiza una limpieza rápida para
+    eliminar comas de una Series de
+    pandas y convertir los datos a
+    tipo numérico.
+
+    Parámetros
+    ----------
+    data: pd.Series
+        Series de pandas con los datos.
+    
+    Output
+    ------
+    series: pd.Series
+        Datos limpios.
+    '''
+
+    ## Copiar la Series de pandas
+    series = data.copy()
+
+    ## Eliminar comas
+    series = series.str.replace(",", "")
+
+    ## Convertir a número
+    series = pd.to_numeric(series, errors = "coerce")
+
+    return series
+```
+
+```{python}
+education_clean = education.copy()
+```
+
+```{python}
+numeric_cols = ["Escuelas", "Estudiantes",
+                "Estudiantes Mujeres", "Estudiantes Hombres",
+                "Docentes"]
+```
+
+```{python}
+def fast_clean(data: pd.Series) -> pd.Series:
+    series = data.copy()
+
+    # Solo aplica .str si la columna no es numérica
+    if not pd.api.types.is_numeric_dtype(series):
+        series = series.astype(str).str.replace(",", "", regex=False)
+
+    return pd.to_numeric(series, errors="coerce")
+
+education_clean[numeric_cols] = education_clean[numeric_cols].apply(fast_clean)
+```
+
+```{python}
+education_clean.tail()
+```
+
+```{python}
+mask = education_clean["Ciclo escolar"] == "2015-2016"
+```
+
+```{python}
+education_2015 = (education_clean[mask]
+                    .groupby(["Entidad", "Ciclo escolar"],
+                                as_index = False)[numeric_cols]
+                    .sum())
+```
+
+```{python}
+education_2015
+```
+
+```{python}
+# ✅ Correcto
+education_2015["Estudiantes"] = education_2015["Estudiantes Mujeres"] + education_2015["Estudiantes Hombres"]
+```
+
+```{python}
+## Sexenio de Enrique Peña Nieto
+nieto = ["2015-2016", "2016-2017",
+         "2017-2018"]
+
+## Sexenio de Andrés Manuel López Obrador
+amlo = ["2018-2019", "2019-2020",
+        "2020-2021", "2021-2022",
+        "2022-2023", "2023-2024"]
+```
+
+```{python}
+sexenio = {c: "Peña Nieto" for c in nieto} | {c: "AMLO" for c in amlo}
+```
+
+```{python}
+education_clean["sexenio"] = education_clean["Ciclo escolar"].map(sexenio)
+```
+
+```{python}
+education_clean["sexenio"]
+```
+
+```{python}
+total_students = (education_clean
+                  .groupby(["Ciclo escolar", "sexenio"],
+                           as_index = False)["Estudiantes"]
+                  .sum())
+```
+
+```{python}
+sns.barplot(data = total_students,
+            x = "Ciclo escolar",
+            y = "Estudiantes",
+            hue = "sexenio",
+            palette = {"Peña Nieto": "#2a9d8f",
+                       "AMLO": "#9b2226"})
+plt.xlabel("Total estudiantes")
+plt.ylabel("Ciclo escolar")
+plt.title("Matrícula total de estudiantes")
+plt.legend(title = "Sexenio", bbox_to_anchor = (1, 1))
+plt.xticks(rotation = 45)
+plt.show();
+```
+
+```{python}
+gdp = pd.read_csv("../data/raw/education_gdp.csv")
+gdp.head()
+```
+
+```{python}
+mexico_gdp = gdp[gdp["Entity"] == "Mexico"]
+```
+
+```{python}
+sns.lineplot(data = mexico_gdp,
+             x = "Year",
+             y = "Total across all levels of education",
+             color = "dodgerblue")
+plt.xlabel("Año")
+plt.ylabel("% del PIB")
+plt.title("Gasto total del gobierno mexicano en educación")
+plt.show();
+```
+
+```{python}
+nieto_amlo = mexico_gdp[mexico_gdp["Year"] >= 2012].copy()
+```
+
+```{python}
+sexenio = ({c: "Peña Nieto" for c in np.arange(2012, 2018)} |
+           {c: "AMLO" for c in np.arange(2018, 2024)})
+```
+
+```{python}
+nieto_amlo["Sexenio"] = nieto_amlo["Year"].map(sexenio)
+```
+
+```{python}
+sns.lineplot(data = nieto_amlo,
+             x = "Year",
+             y = "Total across all levels of education",
+             hue = "Sexenio",
+             palette = {"Peña Nieto": "#2a9d8f",
+                        "AMLO": "#9b2226"})
+plt.xlabel("Año")
+plt.ylabel("% del PIB")
+plt.title("Gasto total del gobierno mexicano en educación")
+plt.legend(title = "Sexenio", bbox_to_anchor = (1, 1))
+plt.show();
+```

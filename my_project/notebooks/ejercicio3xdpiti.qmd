@@ -1,0 +1,243 @@
+---
+title: "¿Qué tan bien podemos predecir el diagnóstico registrado?"
+subtitle: "Pregunta 3 · ENSANUT 2020"
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-title: "Contenido"
+    code-fold: true
+    code-summary: "Ver código"
+jupyter: python3
+lang: es
+---
+
+## Pregunta de investigación
+
+¿En qué medida las características demográficas (edad y sexo) y los biomarcadores cardiometabólicos (glucosa, insulina y perfil lipídico) permiten predecir la presencia de un diagnóstico médico reportado de diabetes o hipertensión en los individuos de la muestra?
+
+## Muestra y variables
+
+Partimos de 2,373 personas y 16 variables de la base limpia.
+
+```{python}
+import pandas as pd
+data = pd.read_csv("../data/processed/ensanut_limpia.csv")
+print(f"{len(data):,} participantes · {data.shape[1]} variables")
+
+```
+
+La variable `H0902A` contiene un código de diagnóstico por participante. Revisamos cuántas personas aparecen en cada categoría antes de agruparlas.
+
+```{python}
+data["H0902A"].value_counts().sort_index()
+```
+
+Agrupamos el diagnóstico registrado en tres categorías: diabetes, hipertensión y otro registro. En «otro registro» incluimos tanto otras enfermedades como la respuesta «ninguna enfermedad reportada».
+
+```{python}
+categorias = {
+    1: "Diabetes",
+    3: "Hipertensión",
+    2: "Otro registro",
+    4: "Otro registro",
+    5: "Otro registro",
+    6: "Otro registro",
+    7: "Otro registro",
+    9: "Otro registro"
+}
+
+data["diagnostico"] = data["H0902A"].map(categorias)
+
+data["diagnostico"].value_counts().to_frame("Personas antes del filtro")
+```
+
+Comparamos dos regresiones logísticas multinomiales. La primera usa edad y sexo. La segunda añade glucosa, insulina, HDL, LDL y triglicéridos. Excluimos el colesterol total del modelo debido a su alta correlación con LDL. Usamos las mismas 2,347 personas con datos completos para ambas regresiones.
+
+
+```{python}
+predictores = [
+    "Edad", "Sexo",
+    "valor.GLU_SUERO", "valor.INSULINA",
+    "valor.COL_HDL", "valor.COL_LDL", "valor.TRIG"
+]
+
+datos_modelo = data[predictores + ["diagnostico"]].dropna()
+
+datos_modelo["diagnostico"].value_counts().to_frame("Personas con datos completos")
+```
+
+
+## Perfil por diagnóstico
+
+Cada celda expresa cuánto se aleja el promedio del grupo del promedio de la muestra, en desviaciones estándar. El cero corresponde al promedio general de esa variable.
+
+```{python}
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+mediciones = ["Edad", "valor.GLU_SUERO", "valor.INSULINA",
+              "valor.COL_HDL", "valor.COL_LDL", "valor.TRIG"]
+
+# Ponemos las mediciones en una escala común
+valores = datos_modelo[mediciones]
+valores_z = (valores - valores.mean()) / valores.std()
+
+# Calculamos el promedio de cada medición por diagnóstico
+perfil = valores_z.groupby(datos_modelo["diagnostico"]).mean()
+perfil.columns = ["Edad", "Glucosa", "Insulina", "HDL", "LDL", "Triglicéridos"]
+
+plt.figure(figsize=(9, 3))
+sns.heatmap(perfil, annot=True, fmt=".2f", cmap="vlag", center=0, cbar_kws={"label": "Desviaciones estándar"})
+plt.title("Perfil promedio por diagnóstico registrado")
+plt.xlabel("")
+plt.ylabel("")
+plt.tight_layout()
+plt.show()
+```
+
+En el mapa de calor vimos que la edad y la glucosa fueron las variables con mayores diferencias entre los grupos. Las personas con diagnóstico registrado de diabetes o hipertensión tenían, en promedio, mayor edad que las del grupo «Otro registro». La glucosa destacó principalmente en el grupo de diabetes, donde el promedio estuvo 1.36 desviaciones estándar por encima del promedio de la muestra. A partir de estas diferencias, usaremos la regresión logística multinomial para evaluar qué tan bien predicen el diagnóstico registrado la edad, la glucosa y los demás predictores en conjunto.
+
+## Evaluación inicial con 471 personas
+
+Separamos a los participantes por unidad primaria de muestreo (UPM). Reservamos una de las cinco particiones para la primera prueba y entrenamos con las otras cuatro. El modelo asigna a cada persona la categoría con mayor probabilidad estimada. La estandarización se ajusta con los datos de entrenamiento.
+
+```{python}
+from sklearn.model_selection import StratifiedGroupKFold
+
+X = datos_modelo[predictores]
+y = datos_modelo["diagnostico"]
+grupos = data.loc[datos_modelo.index, "Upm"]
+
+division = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
+entrenamiento, prueba = next(division.split(X, y, groups=grupos))
+
+X_train, X_test = X.iloc[entrenamiento], X.iloc[prueba]
+y_train, y_test = y.iloc[entrenamiento], y.iloc[prueba]
+
+print("Personas para entrenar:", len(X_train))
+print("Personas para evaluar:", len(X_test))
+```
+
+
+```{python}
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+modelo = make_pipeline(
+    StandardScaler(),
+    LogisticRegression(max_iter=2000)
+)
+
+modelo.fit(X_train, y_train)
+
+comparacion = pd.DataFrame({
+    "Registrado": y_test,
+    "Predicho": modelo.predict(X_test)
+})
+
+aciertos = (comparacion["Registrado"] == comparacion["Predicho"]).sum()
+total = len(comparacion)
+
+print(f"El modelo acertó en {aciertos} de {total} personas ({aciertos / total:.1%}).")
+```
+
+Al evaluar el modelo con 471 participantes que se reservaron para la prueba, la categoría predicha coincidió con el diagnóstico registrado en 377 casos (80.0 %).
+
+### Aciertos por diagnóstico
+
+Las filas indican el diagnóstico registrado y las columnas la predicción. Cada fila suma aproximadamente 100 %. La diagonal indica qué porcentaje de cada grupo identificamos correctamente.
+
+```{python}
+tabla = pd.crosstab(
+    comparacion["Registrado"],
+    comparacion["Predicho"],
+    normalize="index"
+)
+
+(tabla * 100).round(1)
+```
+
+
+En esta primera prueba identificamos el 47.0 % de los registros de diabetes y el 0.0 % de los de hipertensión. Comparamos estos resultados con los de usar solo edad y sexo sobre las mismas personas.
+
+```{python}
+demograficas = ["Edad", "Sexo"]
+
+modelo_base = make_pipeline(
+    StandardScaler(),
+    LogisticRegression(max_iter=2000)
+)
+
+modelo_base.fit(X_train[demograficas], y_train)
+
+resultados = comparacion.copy()
+resultados["Predicho_base"] = modelo_base.predict(X_test[demograficas])
+
+aciertos_modelos = pd.DataFrame({
+    "Solo edad y sexo": resultados["Predicho_base"] == resultados["Registrado"],
+    "Con biomarcadores": resultados["Predicho"] == resultados["Registrado"]
+})
+
+resumen = aciertos_modelos.groupby(resultados["Registrado"]).mean()
+resumen.loc["Total"] = aciertos_modelos.mean()
+
+(resumen * 100).round(1)
+```
+
+
+## Validación cruzada con 2,347 personas
+
+Repetimos la evaluación en las cinco particiones. Cada persona recibió una predicción cuando su UPM quedó fuera del entrenamiento. Las filas por diagnóstico muestran la sensibilidad y la fila «Total» muestra el porcentaje global de aciertos.
+
+```{python}
+from sklearn.model_selection import cross_val_predict
+
+particiones = list(division.split(X, y, groups=grupos))
+
+pred_base = cross_val_predict(modelo_base, X[demograficas], y, cv=particiones)
+pred_completo = cross_val_predict(modelo, X, y, cv=particiones)
+
+aciertos_cv = pd.DataFrame({
+    "Solo edad y sexo": y == pred_base,
+    "Con biomarcadores": y == pred_completo
+})
+
+resumen_cv = aciertos_cv.groupby(y).mean()
+resumen_cv.loc["Total"] = aciertos_cv.mean()
+
+(resumen_cv * 100).round(1)
+```
+
+La gráfica resume el porcentaje de casos identificados correctamente para los dos diagnósticos de interés.
+
+
+```{python}
+grafica = resumen_cv.loc[["Diabetes", "Hipertensión"]] * 100
+
+ax = grafica.plot.bar(
+    color=["#9CA3AF", "#287F8E"],
+    rot=0,
+    figsize=(7, 4)
+)
+
+for barras in ax.containers:
+    ax.bar_label(barras, fmt="%.1f%%", padding=3)
+
+ax.set_title("¿Cuánto mejora la identificación al agregar biomarcadores?")
+ax.set_ylabel("Casos registrados identificados correctamente (%)")
+ax.set_xlabel("")
+ax.set_ylim(0, 100)
+ax.legend(title="")
+plt.tight_layout()
+plt.show()
+```
+
+## Conclusiones
+
+Al incluir los cinco biomarcadores, el acierto global pasó de **74.8 % a 79.6 %**. La mejora se concentró en diabetes. Con edad y sexo identificamos al 6.8 % de las personas con ese registro y, al agregar los biomarcadores, al **45.2 % (147 de 325)**. Aun así, más de la mitad de esos registros quedaron clasificados en otra categoría.
+
+Para hipertensión, la sensibilidad pasó de 0.8 % a **2.4 % (6 de 245)**. La categoría más frecuente, «Otro registro», se identificó correctamente en el 96.5 % de los casos con el modelo completo. Esto explica cómo el modelo pudo alcanzar cerca de 80 % de aciertos en conjunto y reconocer muy pocos casos de hipertensión.
+
+Estos resultados describen a los participantes con datos completos. Calculamos los porcentajes sin factores de expansión, por lo que su alcance es la muestra analizada. Como cada persona tiene un solo código registrado, la clasificación tampoco permite identificar todas las enfermedades que podrían coexistir ni estimar el riesgo futuro de desarrollarlas.

@@ -1,5 +1,5 @@
 ---
-title: "Limpieza de datos "
+title: "Entendamos los datos "
 format: 
     html:
         toc: true
@@ -10,3 +10,94 @@ format:
         df-print: kable
 editor: source
 ---
+
+## Preguntas
+
+¿Existen diferencias estadísticamente significativas en los niveles de glucosa sérica, insulina y perfil lipídico (colesterol total, HDL, LDL y triglicéridos) entre las regiones del norte de México (Pacífico-Norte y Frontera) y las regiones del sur (Pacífico-Sur y Península)?
+¿Existen diferencias en la distribución de los diagnósticos médicos reportados de enfermedades crónicas (diabetes, obesidad e hipertensión) y en los niveles del perfil lipídico entre localidades rurales, urbanas y metropolitanas?
+¿En qué medida las características demográficas (edad y sexo) y los biomarcadores cardiometabólicos (glucosa, insulina y perfil lipídico) permiten predecir la presencia de un diagnóstico médico reportado de diabetes o hipertensión en los individuos de la muestra?
+
+
+
+## 5. Suficiencia de los datos
+
+```{python}
+import pandas as pd
+
+df = pd.read_csv(
+    "../data/raw/ensanut2020.csv",
+    sep=";",
+    decimal=",",
+    na_values=[" ", "."]
+)
+
+'''
+columnas = ["H0902A", "valor.GLU_SUERO", "HB1AC.Valor",
+            "valor.TRIG", "valor.COLEST"]
+
+cobertura = pd.DataFrame({
+    "Disponibles": df[columnas].count(),
+    "Faltantes": df[columnas].isna().sum()
+})
+
+print(df.shape)
+cobertura
+'''
+df.head(10)
+
+df.columns[:10].tolist()
+
+for columna in df.columns:
+    print(columna)
+
+```
+
+
+Con esto podemos ver que tenemos muchas columas con muschos datos, pero nos centraremos en las que nos interesan para el análisis.
+
+```{python}
+#Conocer las variables de glucosa, insulina y perfil lipídico
+df[["DESC_ENT", "region_cv", "valor.GLU_SUERO"]].head(10)
+```
+
+Ahora buscamos conocer que estados pertenecen a cada región, para poder hacer un análisis más profundo.
+
+```{python}
+#Usaremos drop_duplicates para conocer los estados que pertenecen a cada región.
+df[["region_cv", "DESC_ENT"]].drop_duplicates().sort_values("region_cv")
+
+#Mostrar de manera mas visual:
+import matplotlib.pyplot as plt
+from textwrap import fill
+
+regiones = df[["region_cv", "DESC_ENT"]].drop_duplicates().copy()
+regiones["Estado"] = regiones["DESC_ENT"].str[3:].str.title()
+
+estados = regiones.sort_values("Estado").groupby("region_cv")["Estado"].agg(list)
+
+fig, ax = plt.subplots(figsize=(12, 7))
+
+for fila, (region, nombres) in enumerate(estados.items()):
+    color = {1: "steelblue", 2: "steelblue",
+             8: "coral", 9: "coral"}.get(region, "lightgray")
+
+    ax.barh(fila, len(nombres), color=color)
+    ax.text(len(nombres) + 0.1, fila, fill(", ".join(nombres), 48),
+            va="center", fontsize=9)
+
+ax.set_yticks(range(len(estados)), [f"Región {r}" for r in estados.index])
+ax.invert_yaxis()
+ax.set_xticks(range(7))
+ax.set_xlim(0, 12)
+ax.set_xlabel("Número de estados")
+ax.set_title("Estados por región de ENSANUT 2020")
+ax.spines[["top", "right"]].set_visible(False)
+plt.tight_layout()
+plt.show()
+
+```
+
+```{python}
+#df.groupby("rural_20")[["valor.GLU_SUERO", "HB1AC.Valor"]].count()
+```
+
